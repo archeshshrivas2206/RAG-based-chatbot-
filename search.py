@@ -29,7 +29,7 @@ def preprocess_for_tfidf(text):
     return tokens  
 
 class ImprovedSearch:
-    def __init__(self, docs_path="data/docs.json"):
+    def __init__(self, docs_path="data/metadata.json"):
         with open(docs_path, "r", encoding="utf-8") as f:
             self.docs = json.load(f)
         
@@ -37,13 +37,51 @@ class ImprovedSearch:
         
         
         self.corpus = []
-        self.raw_corpus = [doc["content"] for doc in self.docs]
+        self.raw_corpus = []
+
+        for doc in self.docs:
+
+            search_text = (
+                f"{doc['title']} "
+                f"{doc['title']} "
+                f"{doc['title']} "
+                f"{doc['title']} "
+                f"{doc['title']} "
+                f"{' '.join(doc['headings'])} "
+                f"{' '.join(doc['headings'])} "
+                f"{' '.join(doc['headings'])} "
+                f"{doc['description']} "
+                f"{doc['description']} "
+                f"{doc['filename']}"
+            )
+
+            self.raw_corpus.append(search_text)
         
         for doc in self.docs:
-            # Title has 3x weight, content 1x (using BM25 preprocessing)
-            title_tokens = preprocess_for_bm25(doc["title"])
-            content_tokens = preprocess_for_bm25(doc["content"])
-            weighted_corpus = title_tokens * 3 + content_tokens
+
+            filename_tokens = preprocess_for_bm25(
+                doc["filename"]
+            )
+
+            title_tokens = preprocess_for_bm25(
+                doc["title"]
+            )
+
+            description_tokens = preprocess_for_bm25(
+                doc["description"]
+            )
+
+            heading_tokens = preprocess_for_bm25(
+                " ".join(doc["headings"])
+            )
+
+            weighted_corpus = (
+                title_tokens * 5
+                + heading_tokens * 3
+                + description_tokens * 2
+                + filename_tokens
+            )
+
             self.corpus.append(weighted_corpus)
         
         # Initialize BM25
@@ -92,8 +130,9 @@ class ImprovedSearch:
         results = []
         for idx in top_indices:
             results.append({
+                "filename": self.docs[idx]["filename"],
                 "title": self.docs[idx]["title"],
-                "content": self.docs[idx]["content"],
+                "description":self.docs[idx]["description"],
                 "score": combined_scores[idx],
                 "bm25_score": bm25_scores[idx],
                 "tfidf_score": tfidf_scores[idx] if hybrid else None,
@@ -103,19 +142,22 @@ class ImprovedSearch:
         return results
     
     def print_results(self, results):
-        """Pretty print search results"""
-        if not results:
-            print("No results found. Please try a different query.")
-            return
-            
-        for i, result in enumerate(results, 1):
-            print(f"\n{i}. {result['title']}")
-            print(f"   Overall Score: {result['score']:.4f}")
-            print(f"   BM25 Score: {result['bm25_score']:.4f}")
-            if result['tfidf_score'] is not None:
-                print(f"   TF-IDF Score: {result['tfidf_score']:.4f}")
-            print("-" * 50)
 
+        if not results:
+            print("No results found.")
+            return
+
+        for i, result in enumerate(results, 1):
+
+            print(f"\n{i}. {result['title']}")
+            print(f"   File: {result['filename']}")
+            print(f"   Score: {result['score']:.4f}")
+            print(f"   BM25: {result['bm25_score']:.4f}")
+
+            if result['tfidf_score'] is not None:
+                print(f"   TF-IDF: {result['tfidf_score']:.4f}")
+
+            print("-" * 50)
 # Test the improved search
 if __name__ == "__main__":
 
@@ -132,5 +174,5 @@ if __name__ == "__main__":
         print(f"Query: {user_query}")
         print('='*60)
         
-        results = searcher.search(user_query, top_k=1)
+        results = searcher.search(user_query, top_k=2)
         searcher.print_results(results)
