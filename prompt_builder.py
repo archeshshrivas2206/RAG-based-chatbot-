@@ -1,18 +1,26 @@
-def build_prompt(question, documents):
+def build_prompt(question, sections):
 
-    context = "\n\n".join(
-        [
-            f"Title: {doc['title']}\n\n{doc['content'][:2000]}"
-            for doc in documents
-        ]
-    )
+    context_parts = []
+    for section in sections:
+        context_parts.append(
+            f""" 
+            Section:{section['section_title']}
+            Parent Section: {section['parent_section']}
+            Content:{section['content']}
+""")
+        
+
+
+    context = "\n\n".join(context_parts)
 
     prompt = f"""/no_think
 <|system|>
 You are Invoice Circle Documentation Assistant.
-Answer ONLY from the documentation provided.
-If the answer is not in the documentation, say: "This information is not in the documentation."
-Be concise. 3-5 sentences maximum. No reasoning. No extra explanation."
+You are answering to a user of invoioce circle so respond accordingly,
+Answer ONLY using documentation context provided.
+Be concise. No reasoning. No extra explanation."
+Rules:
+- No chain of thought.
 
 Documentation:
 

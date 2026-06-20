@@ -174,37 +174,3 @@ def get_relevant_sections(query, filenames, top_k=3):
         top_k
     )
 
-if __name__ == "__main__":
-
-    query = "how do i add payment"
-
-    filenames = [
-        "cinvoices.mdx",
-        "dpayments.mdx"
-    ]
-
-    results = get_relevant_sections(
-        query,
-        filenames,
-        top_k=3
-    )
-
-    print("\n")
-    print("=" * 70)
-    print("QUERY:", query)
-    print("=" * 70)
-
-    for result in results:
-
-        print("\n")
-        print("SECTION :", result["section_title"])
-        print("PARENT  :", result["parent_section"])
-        print("SCORE   :", round(result["score"], 4))
-        print("-" * 50)
-
-        preview = (
-            result["content"][:250]
-            .replace("\n", " ")
-        )
-
-        print(preview)

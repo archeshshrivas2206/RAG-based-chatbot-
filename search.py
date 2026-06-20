@@ -4,8 +4,7 @@ import numpy as np
 from rank_bm25 import BM25Okapi
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
-
-
+from section_retriever import get_relevant_sections
 
 # Stop words
 STOP_WORDS = {
@@ -161,18 +160,54 @@ class ImprovedSearch:
 # Test the improved search
 if __name__ == "__main__":
 
-    # Get user input as a string
-    user_query = input("Enter your query: ").strip()
-
     searcher = ImprovedSearch()
-    
-    # Check if query is empty
-    if not user_query:
-        print("Please enter a valid query.")
-    else:
-        print(f"\n{'='*60}")
-        print(f"Query: {user_query}")
-        print('='*60)
-        
-        results = searcher.search(user_query, top_k=2)
-        searcher.print_results(results)
+
+    user_query = input(
+        "Enter your query: "
+    )
+
+    file_results = searcher.search(
+        user_query,
+        top_k=2
+    )
+
+    filenames = [
+        result["filename"]
+        for result in file_results
+    ]
+
+    print("\n")
+    print("=" * 70)
+    print("SELECTED FILES")
+    print("=" * 70)
+
+    for file in filenames:
+        print(file)
+
+    section_results = get_relevant_sections(
+        user_query,
+        filenames,
+        top_k=3
+    )
+
+    print("\n")
+    print("=" * 70)
+    print("TOP SECTIONS")
+    print("=" * 70)
+
+    for section in section_results:
+
+        print("\n")
+        print(
+            f"SECTION: {section['section_title']}"
+        )
+
+        print(
+            f"SCORE: {section['score']:.4f}"
+        )
+
+        print("-" * 50)
+
+        print(
+            section["content"][:300]
+        )
