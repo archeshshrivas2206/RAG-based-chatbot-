@@ -1,10 +1,10 @@
-# 🤖 Invoice Circle Documentation Chatbot
+# Invoice Circle Documentation Chatbot
 
 A lightweight **RAG (Retrieval-Augmented Generation)** chatbot that answers user questions using Invoice Circle's documentation — without sending entire pages to the LLM.
 
 ---
 
-## 💡 How It Works
+## How It Works
 
 Instead of dumping all documentation into the prompt, the system uses a **3-stage retrieval pipeline** to find only the most relevant content before calling the model.
 
@@ -37,7 +37,7 @@ User Question
 
 ---
 
-## 🗂️ Project Structure
+##  Project Structure
 
 ```
 project/
@@ -63,7 +63,7 @@ project/
 
 ---
 
-## 📋 Metadata System
+##  Metadata System
 
 Each MDX documentation file contains a hidden comment at the top that acts as a **search index**:
 
@@ -90,11 +90,11 @@ This comment is extracted into `metadata.json` at startup:
 ]
 ```
 
-> ✅ The comment is invisible on the Docusaurus site — it only serves the chatbot.
+>  The comment is invisible on the Docusaurus site — it only serves the chatbot.
 
 ---
 
-## 🔍 Stage 1 — Metadata Search
+##  Stage 1 — Metadata Search
 
 BM25 search runs against the lightweight metadata only. Fields are weighted by importance:
 
@@ -109,7 +109,7 @@ BM25 search runs against the lightweight metadata only. Fields are weighted by i
 
 ---
 
-## ✂️ Stage 2 — Section Retrieval
+##  Stage 2 — Section Retrieval
 
 Only the top 2 matched files are loaded. Each file is split into sections using `##` and `###` headings:
 
@@ -136,7 +136,7 @@ BM25 ranks all sections across both files. **Top 3 sections are selected.**
 
 ---
 
-## 📝 Stage 3 — Prompt Construction
+##  Stage 3 — Prompt Construction
 
 Only the top 3 sections are sent to Ollama — not the full page:
 
@@ -177,7 +177,7 @@ Be concise. 3-5 sentences maximum. No reasoning. No extra explanation.
 
 ---
 
-## 📦 Technologies
+##  Technologies
 
 | Technology | Purpose |
 |---|---|
@@ -191,7 +191,7 @@ Be concise. 3-5 sentences maximum. No reasoning. No extra explanation.
 
 ---
 
-## ⚡ Why This Approach
+##  Why This Approach
 
 | Problem | Solution |
 |---|---|
@@ -202,7 +202,7 @@ Be concise. 3-5 sentences maximum. No reasoning. No extra explanation.
 
 ---
 
-## 🔄 Example Query Flow
+##  Example Query Flow
 
 ```
 User:
@@ -225,7 +225,7 @@ Stage 3 — Ollama Response:
 
 ---
 
-## 🚀 Getting Started
+##  Getting Started
 
 ### 1. Install dependencies
 
